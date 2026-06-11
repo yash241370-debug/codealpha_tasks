@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders History | AlphaCart</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f1f3f6; font-family: Roboto, Arial, sans-serif; }
+        .navbar { background-color: #2874f0 !important; }
+        .order-card { background: white; border-radius: 4px; box-shadow: 0 1px 2px 0 rgba(0,0,0,.1); margin-bottom: 20px; overflow: hidden; }
+        .order-header { background-color: #fafafa; border-bottom: 1px solid #eaeaea; padding: 15px 25px; }
+        .order-body { padding: 20px 25px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{% url 'product_list' %}"><i class="fa-solid fa-bolt me-2"></i>AlphaCart</a>
+            <a href="{% url 'product_list' %}" class="btn btn-light btn-sm fw-bold px-3 rounded-1">Continue Shopping</a>
+        </div>
+    </nav>
+
+    <div class="container my-5" style="max-width: 900px;">
+        <h3 class="fw-bold text-dark mb-4"><i class="fa-solid fa-boxes-stacked text-primary me-2"></i> My Order History</h3>
+
+        {% for order in orders %}
+        <div class="order-card">
+            <div class="order-header d-flex flex-wrap justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted small text-uppercase fw-bold d-block mb-1">Order Placed</span>
+                    <span class="text-dark fw-bold" style="font-size: 15px;">{{ order.created_at|date:"d M Y, h:i A" }}</span>
+                </div>
+                <div class="text-center mx-3 mt-2 mt-md-0">
+                    <span class="text-muted small text-uppercase fw-bold d-block mb-1">Total Paid</span>
+                    <span class="text-success fw-bold fs-5">₹{{ order.total_price }}</span>
+                </div>
+                <div class="text-end mt-2 mt-md-0">
+                    <span class="text-muted small text-uppercase fw-bold d-block mb-1">Order ID #</span>
+                    <span class="text-primary fw-bold">AC-00{{ order.id }}</span>
+                    <span class="badge bg-dark ms-2">{{ order.payment_method }}</span>
+                </div>
+            </div>
+
+            <div class="order-body row align-items-center">
+                <div class="col-md-8">
+                    <h6 class="fw-bold text-dark mb-3 border-bottom pb-2">Items inside package:</h6>
+                    <ul class="list-unstyled m-0">
+                        {% for item in order.items.all %}
+                        <li class="d-flex align-items-center mb-3">
+                            <div class="bg-light rounded text-center py-2 px-3 me-3">
+                                <i class="fa-solid fa-box text-secondary fa-lg"></i>
+                            </div>
+                            <div>
+                                <h6 class="m-0 fw-bold text-dark" style="font-size: 14px;">{{ item.product.title }}</h6>
+                                <span class="small text-muted">Qty: {{ item.quantity }} | ₹{{ item.price }} each</span>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                
+                <div class="col-md-4 text-md-end text-start mt-4 mt-md-0 border-start ps-md-4">
+                    <span class="text-muted small text-uppercase fw-bold d-block mb-2">Live Delivery Status</span>
+                    
+                    {% if order.status == 'Processing' %}
+                        <span class="badge bg-warning text-dark px-3 py-2 fs-6 rounded-pill shadow-sm"><i class="fa-solid fa-gear fa-spin me-1"></i> Processing</span>
+                        <p class="small text-muted mt-2">Preparing for dispatch</p>
+                    {% elif order.status == 'Shipped' %}
+                        <span class="badge bg-info text-dark px-3 py-2 fs-6 rounded-pill shadow-sm"><i class="fa-solid fa-truck-fast me-1"></i> Shipped</span>
+                        <p class="small text-muted mt-2">Package is on its way</p>
+                    {% elif order.status == 'Out for Delivery' %}
+                        <span class="badge bg-primary px-3 py-2 fs-6 rounded-pill shadow-sm"><i class="fa-solid fa-box-open me-1"></i> Out for Delivery</span>
+                        <p class="small text-success fw-bold mt-2">Arriving today!</p>
+                    {% elif order.status == 'Delivered' %}
+                        <span class="badge bg-success px-3 py-2 fs-6 rounded-pill shadow-sm"><i class="fa-solid fa-check-double me-1"></i> Delivered</span>
+                        <p class="small text-muted mt-2">Handed over securely</p>
+                    {% elif order.status == 'Cancelled' %}
+                        <span class="badge bg-danger px-3 py-2 fs-6 rounded-pill shadow-sm"><i class="fa-solid fa-ban me-1"></i> Cancelled</span>
+                        <p class="small text-muted mt-2">Order was revoked</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-5 bg-white rounded shadow-sm">
+            <i class="fa-solid fa-box-open fa-4x text-muted mb-3"></i>
+            <h5 class="text-muted">You haven't placed any orders yet.</h5>
+            <a href="{% url 'product_list' %}" class="btn btn-primary mt-3 px-4 rounded-1">Shop Now</a>
+        </div>
+        {% endfor %}
+    </div>
+
+</body>
+</html>

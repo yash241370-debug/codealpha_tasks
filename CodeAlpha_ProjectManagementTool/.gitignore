@@ -1,0 +1,17 @@
+# Python ignore
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database ignore (important)
+db.sqlite3
+
+# Environment ignore
+.env
+venv/
+env/
+.venv/
+
+# VS Code / OS files
+.vscode/
+.DS_Store

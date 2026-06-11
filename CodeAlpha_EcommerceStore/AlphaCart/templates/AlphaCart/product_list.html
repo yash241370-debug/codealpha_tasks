@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlphaCart | Online Shopping Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f1f3f6; font-family: Roboto, Arial, sans-serif; }
+        .navbar { background-color: #2874f0 !important; box-shadow: 0 2px 4px 0 rgba(0,0,0,.08); }
+        .product-card { background: #fff; border: none; border-radius: 4px; transition: box-shadow 0.2s ease-in-out; }
+        .product-card:hover { box-shadow: 0 4px 16px 0 rgba(0,0,0,.2); }
+        .product-title { font-size: 14px; font-weight: 500; color: #212121; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+        .price-tag { font-size: 16px; font-weight: 600; color: #212121; }
+        .filter-sidebar { background: #fff; border-radius: 4px; padding: 15px; box-shadow: 0 1px 2px 0 rgba(0,0,0,.1); }
+        .search-box { width: 300px; }
+        @media (max-width: 768px) { .search-box { width: 100%; margin-top: 10px; } }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{% url 'product_list' %}">
+                <i class="fa-solid fa-bolt me-2"></i>AlphaCart
+            </a>
+            
+            <form class="d-flex search-box mx-auto" method="GET" action="{% url 'product_list' %}">
+                <div class="input-group">
+                    <input type="text" name="search" class="form-control rounded-1 border-0" placeholder="Search for products, brands and more" value="{{ request.GET.search|default:'' }}">
+                    <button class="btn btn-light text-primary rounded-1" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </div>
+            </form>
+
+            <div class="d-flex align-items-center">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'profile' %}" class="text-white me-3 text-decoration-none fw-bold" title="Click to manage settings">
+                        <i class="fa-solid fa-circle-user me-1 text-warning"></i> {{ user.username }}
+                    </a>
+                    
+                    {% if user.is_staff %}
+                    <a href="{% url 'admin_dashboard' %}" class="btn btn-danger btn-sm fw-bold me-3 px-3 rounded-1 shadow-sm">
+                        <i class="fa-solid fa-chart-pie me-1"></i> Admin Dashboard
+                    </a>
+                    {% endif %}
+
+                    <a href="{% url 'my_orders' %}" class="text-white me-3 text-decoration-none fw-bold small">
+                        <i class="fa-solid fa-box me-1"></i> My Orders
+                    </a>
+                    <a href="{% url 'logout' %}" class="text-white small me-4 text-decoration-none fw-bold">
+                        <i class="fa-solid fa-power-off me-1"></i> Logout
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-light text-primary fw-bold px-4 me-3 rounded-1 shadow-sm">Login</a>
+                    <a href="{% url 'register' %}" class="text-white me-4 text-decoration-none fw-bold">Sign Up</a>
+                {% endif %}
+                
+                <a href="{% url 'view_cart' %}" class="btn btn-warning fw-bold px-4 rounded-1">
+                    <i class="fa-solid fa-cart-shopping me-2"></i>Cart
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-4">
+        <div class="row">
+            <div class="col-lg-3 d-none d-lg-block mb-4">
+                <div class="filter-sidebar">
+                    <h5 class="fw-bold border-bottom pb-2">Filters</h5>
+                    <p class="text-muted small fw-bold text-uppercase mt-3">Categories</p>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="cat-elec" checked>
+                        <label class="form-check-label" for="cat-elec">Electronics</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="cat-fash">
+                        <label class="form-check-label" for="cat-fash">Fashion</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="cat-home">
+                        <label class="form-check-label" for="cat-home">Home Appliances</label>
+                    </div>
+                    
+                    <p class="text-muted small fw-bold text-uppercase mt-4">Price Range</p>
+                    <input type="range" class="form-range" min="0" max="100000" step="500">
+                    <div class="d-flex justify-content-between small text-muted">
+                        <span>₹0</span><span>₹1,00,000+</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-9 col-md-12">
+                <div class="bg-white p-3 mb-3 rounded shadow-sm d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 fw-bold text-dark">Top Deals on AlphaCart</h6>
+                    <span class="text-muted small">{{ products|length }} Items found</span>
+                </div>
+                
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+                    {% for product in products %}
+                    <div class="col">
+                        <div class="card h-100 product-card p-3">
+                            {% if product.image %}
+                                <img src="{{ product.image.url }}" alt="{{ product.title }}" class="img-fluid rounded mb-3" style="height: 180px; object-fit: contain; width: 100%;">
+                            {% else %}
+                                <div class="bg-light rounded text-center d-flex align-items-center justify-content-center mb-3" style="height: 180px;">
+                                    <i class="fa-solid fa-image fa-3x text-secondary"></i>
+                                </div>
+                            {% endif %}
+                            
+                            <div class="card-body p-0 d-flex flex-column">
+                                <h5 class="product-title m-0" title="{{ product.title }}">{{ product.title }}</h5>
+                                <p class="small text-success fw-bold my-1">
+                                    ★ 4.2 <span class="text-muted fw-normal">(Verified)</span>
+                                </p>
+                                <div class="price-tag mt-auto">₹{{ product.price }}</div>
+                                
+                                <div class="row g-2 mt-3">
+                                    <div class="col-6">
+                                        <a href="{% url 'product_detail' product.pk %}" class="btn btn-outline-primary btn-sm w-100 py-2 rounded-1">Details</a>
+                                    </div>
+                                    <div class="col-6">
+                                        <a href="{% url 'add_to_cart' product.pk %}" class="btn btn-primary btn-sm w-100 py-2 rounded-1">
+                                            <i class="fa-solid fa-cart-plus"></i> Add
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-5 bg-white rounded shadow-sm w-100">
+                        <i class="fa-solid fa-store-slash fa-3x text-muted mb-3"></i>
+                        <p class="fw-bold text-muted m-0">No products match your criteria.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

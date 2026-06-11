@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Checkout Gateway | AlphaCart</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f1f3f6; font-family: Roboto, Arial, sans-serif; }
+        .navbar { background-color: #2874f0 !important; }
+        .checkout-box { background: white; border-radius: 4px; box-shadow: 0 1px 2px 0 rgba(0,0,0,.1); padding: 25px; }
+        .payment-option-card { border: 1px solid #e0e0e0; border-radius: 4px; padding: 15px; cursor: pointer; transition: all 0.2s; margin-bottom: 12px;}
+        .payment-option-card:hover { background-color: #fdfaf2; border-color: #f5a623; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark shadow-sm sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{% url 'product_list' %}"><i class="fa-solid fa-bolt me-2"></i>AlphaCart</a>
+            <a href="{% url 'view_cart' %}" class="btn btn-warning btn-sm fw-bold px-3 rounded-1"><i class="fa-solid fa-arrow-left me-1"></i> Return to Cart</a>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <h3 class="fw-bold text-dark mb-4"><i class="fa-solid fa-shield-check text-success me-2"></i> Secure Checkout Process</h3>
+        
+        <form method="POST">
+            {% csrf_token %}
+            <div class="row">
+                
+                <div class="col-lg-8 mb-4">
+                    
+                    <div class="checkout-box mb-4">
+                        <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-location-dot text-danger me-2"></i> 1. Enter Delivery Address Details</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold text-muted">Customer Full Name</label>
+                                <input type="text" name="full_name" class="form-control rounded-1" placeholder="e.g. Rahul Sharma" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold text-muted">10-Digit Mobile Number</label>
+                                <input type="text" name="phone_number" class="form-control rounded-1" placeholder="e.g. 9876543210" maxlength="15" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Flat, House No., Building, Street, Area</label>
+                            <textarea name="shipping_address" class="form-control rounded-1" rows="3" placeholder="Enter full complete street address description" required></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold text-muted">Town / City</label>
+                                <input type="text" name="city" class="form-control rounded-1" placeholder="e.g. New Delhi" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold text-muted">6-Digit PIN Code</label>
+                                <input type="text" name="pincode" class="form-control rounded-1" placeholder="e.g. 110001" maxlength="10" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="checkout-box">
+                        <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-credit-card text-primary me-2"></i> 2. Choose Mode of Payment</h5>
+                        <p class="text-muted small mb-3">Select any preferred secure payment method to process transaction order:</p>
+                        
+                        <label class="payment-option-card d-block">
+                            <div class="d-flex align-items-center">
+                                <input type="radio" name="payment_method" value="COD" class="form-check-input me-3" checked>
+                                <div>
+                                    <strong class="d-block text-dark">Cash on Delivery (COD)</strong>
+                                    <span class="small text-muted">Pay via cash or digital scan codes during home delivery.</span>
+                                </div>
+                                <i class="fa-solid fa-hand-holding-dollar ms-auto text-success fs-3"></i>
+                            </div>
+                        </label>
+                        
+                        <label class="payment-option-card d-block">
+                            <div class="d-flex align-items-center">
+                                <input type="radio" name="payment_method" value="UPI" class="form-check-input me-3">
+                                <div>
+                                    <strong class="d-block text-dark">Google Pay / PhonePe / BHIM UPI</strong>
+                                    <span class="small text-muted">Instant validation connection using virtual payment address credentials.</span>
+                                </div>
+                                <i class="fa-solid fa-qrcode ms-auto text-primary fs-3"></i>
+                            </div>
+                        </label>
+                        
+                        <label class="payment-option-card d-block">
+                            <div class="d-flex align-items-center">
+                                <input type="radio" name="payment_method" value="CARD" class="form-check-input me-3">
+                                <div>
+                                    <strong class="d-block text-dark">Credit / Debit Card Online</strong>
+                                    <span class="small text-muted">Visa, Mastercard, RuPay secured online processing portal checks.</span>
+                                </div>
+                                <i class="fa-regular fa-credit-card ms-auto text-secondary fs-3"></i>
+                            </div>
+                        </label>
+                    </div>
+
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="checkout-box shadow-sm border border-secondary border-opacity-10">
+                        <h6 class="text-muted fw-bold text-uppercase border-bottom pb-2 mb-3">Order Invoice Summary</h6>
+                        
+                        {% for item in cart_items %}
+                        <div class="d-flex justify-content-between align-items-center mb-2 small text-dark">
+                            <span class="text-truncate me-2" style="max-width: 180px;">{{ item.product.title }} <strong>(x{{ item.quantity }})</strong></span>
+                            <span>₹{{ item.subtotal }}</span>
+                        </div>
+                        {% endfor %}
+                        <hr>
+                        
+                        <div class="d-flex justify-content-between mb-2 small text-muted">
+                            <span>Cart Price subtotal</span>
+                            <span>₹{{ total_price }}</span>
+                        </div>
+                        {% if discount > 0 %}
+                        <div class="d-flex justify-content-between mb-2 small text-success fw-bold">
+                            <span>Coupon Promo Saved</span>
+                            <span>- ₹{{ discount }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="d-flex justify-content-between mb-3 small text-muted">
+                            <span>Express Shipping Fees</span>
+                            <span class="text-success fw-bold">FREE</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between fw-bold text-dark fs-5 mb-4">
+                            <span>Grand Billing Total</span>
+                            <span class="text-primary">₹{{ final_total }}</span>
+                        </div>
+
+                        <button type="submit" class="btn btn-warning w-100 py-3 fw-bold text-uppercase rounded-1 shadow-sm"><i class="fa-solid fa-box-archive me-1"></i> Confirm & Place Order</button>
+                    </div>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+</body>
+</html>

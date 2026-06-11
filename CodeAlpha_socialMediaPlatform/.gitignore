@@ -1,0 +1,18 @@
+# Virtual Environment (Isse GitHub par bada venv folder nahi jayega)
+venv/
+.venv/
+env/
+
+# Security Credentials (Isse tumhara password aur secret key leak nahi hoga)
+.env
+
+# Local Database
+db.sqlite3
+
+# Media & Uploaded Files
+media/
+
+# Python Cache files
+__pycache__/
+*.pyc
+.pytest_cache/

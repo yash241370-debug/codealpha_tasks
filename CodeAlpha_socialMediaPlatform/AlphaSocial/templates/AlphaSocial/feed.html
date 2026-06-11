@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlphaSocial | Feed</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f0f2f5; font-family: system-ui, sans-serif; }
+        .social-nav { background: #fff; border-bottom: 1px solid #dbdbdb; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .feed-card { background: #fff; border: 1px solid #e6e6e6; border-radius: 8px; margin-bottom: 20px; padding: 20px; }
+        .profile-thumb { width: 45px; height: 45px; object-fit: cover; border-radius: 50%; border: 2px solid #e0e0e0; }
+        .post-img { max-height: 500px; width: 100%; object-fit: contain; background: #fafafa; border-radius: 4px; margin-top: 10px; border: 1px solid #eee; }
+        .action-btn { background: none; border: none; color: #65676B; font-weight: 600; padding: 8px 15px; border-radius: 4px; transition: background 0.2s; }
+        .action-btn:hover { background: #f2f2f2; color: #050505; }
+        .action-btn.liked { color: #e41e3f; }
+        .noti-dropdown { width: 300px; max-height: 400px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg social-nav py-2 mb-4">
+        <div class="container" style="max-width: 1100px;">
+            <a class="navbar-brand fw-bold text-primary fs-4 m-0 me-3" href="{% url 'social_feed' %}"><i class="fa-solid fa-hashtag me-1"></i>AlphaSocial</a>
+            
+            <form action="{% url 'social_feed' %}" method="GET" class="d-flex mx-auto col-md-4 col-sm-5">
+                <div class="input-group">
+                    <input type="text" name="search_query" class="form-control form-control-sm bg-light border" placeholder="Search..." value="{{ query }}">
+                    <button class="btn btn-sm btn-primary" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </div>
+            </form>
+            
+            <div class="d-flex ms-auto align-items-center">
+                {% if request.user.is_superuser %}
+                    <a href="{% url 'admin_dashboard' %}" class="btn btn-dark btn-sm rounded-pill fw-bold px-3 me-2 text-warning border-warning">
+                        <i class="fa-solid fa-chart-line me-1"></i> Admin Dashboard
+                    </a>
+                {% endif %}
+
+                <div class="dropdown me-3">
+                    <button class="btn btn-light btn-sm rounded-circle position-relative p-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fa-solid fa-bell text-secondary fs-5"></i>
+                        {% if unread_count > 0 %}
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 10px;">
+                                {{ unread_count }}
+                            </span>
+                        {% endif %}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end noti-dropdown shadow-lg p-2">
+                        <li class="dropdown-header fw-bold text-dark border-bottom pb-2">Recent System Updates</li>
+                        {% for noti in notifications %}
+                            <li class="p-2 border-bottom small rounded-1 {% if not noti.is_read %}bg-light fw-bold{% endif %}">
+                                {% if noti.notification_type == 'follow' %}
+                                    <i class="fa-solid fa-user-plus text-primary me-2"></i><strong>@{{ noti.sender.username }}</strong> started following you.
+                                {% elif noti.notification_type == 'post' %}
+                                    <i class="fa-solid fa-square-rss text-success me-2"></i><strong>@{{ noti.sender.username }}</strong> published a new story update.
+                                {% endif %}
+                                <span class="text-muted d-block" style="font-size: 10px; margin-left: 22px;">{{ noti.created_at|timesince }} ago</span>
+                            </li>
+                        {% empty %}
+                            <li class="text-muted small text-center py-3">No new system triggers logged.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                
+                <a href="{% url 'user_profile' request.user.username %}" class="text-dark fw-bold text-decoration-none small me-3">
+                    <i class="fa-solid fa-circle-user text-primary fs-5 align-middle me-1"></i> Profile ({{ request.user.username }})
+                </a>
+                <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-sm rounded-pill fw-bold px-3">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="max-width: 1100px;">
+        {% if query %}
+        <div class="card border-0 shadow-sm p-4 mb-4 bg-white" style="border-radius: 12px;">
+            <h6 class="fw-bold text-muted mb-3"><i class="fa-solid fa-square-poll-horizontal me-1"></i> Search Results for "{{ query }}"</h6>
+            <div class="row g-2">
+                {% for r_user in search_results %}
+                <div class="col-md-4">
+                    <div class="p-3 border rounded d-flex justify-content-between align-items-center bg-light shadow-sm">
+                        <div>
+                            <a href="{% url 'user_profile' r_user.username %}" class="fw-bold text-dark text-decoration-none d-block">
+                                {% if r_user.social_profile.full_name %}{{ r_user.social_profile.full_name }}{% else %}{{ r_user.username }}{% endif %}
+                            </a>
+                            <small class="text-muted">@{{ r_user.username }}</small>
+                            {% if r_user.social_profile.is_private %}
+                                <span class="badge bg-secondary p-1 ms-1" style="font-size: 9px;"><i class="fa-solid fa-lock me-1"></i>Private</span>
+                            {% endif %}
+                        </div>
+                        <a href="{% url 'toggle_follow' r_user.username %}" class="btn btn-sm {% if r_user.id in following_ids %}btn-secondary{% else %}btn-primary{% endif %} rounded-pill px-3" style="font-size: 11px;">
+                            {% if r_user.id in following_ids %}Following{% else %}Follow{% endif %}
+                        </a>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted small m-0 p-2"><i class="fa-solid fa-user-xmark me-1"></i> No system profile found matching this identifier.</p>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="feed-card shadow-sm border-0">
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <textarea name="content" class="form-control mb-2 bg-light border-0" rows="3" placeholder="What's on your mind today?" required></textarea>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <input type="file" name="post_image" class="form-control form-control-sm w-auto" accept="image/*">
+                            <button type="submit" class="btn btn-primary px-4 fw-bold rounded-pill">Publish</button>
+                        </div>
+                    </form>
+                </div>
+
+                {% for post in posts %}
+                <div class="feed-card shadow-sm border-0">
+                    <div class="d-flex align-items-center mb-3">
+                        <a href="{% url 'user_profile' post.user.username %}">
+                            {% if post.user.social_profile.profile_pic %}
+                                <img src="{{ post.user.social_profile.profile_pic.url }}" class="profile-thumb me-2">
+                            {% else %}
+                                <div class="profile-thumb me-2 bg-dark text-white d-flex justify-content-center align-items-center"><i class="fa-solid fa-user"></i></div>
+                            {% endif %}
+                        </a>
+                        <div>
+                            <a href="{% url 'user_profile' post.user.username %}" class="fw-bold text-dark text-decoration-none">{{ post.user.username }}</a>
+                            <small class="text-muted d-block" style="font-size: 11px;">{{ post.created_at|timesince }} ago</small>
+                        </div>
+                    </div>
+                    <p class="text-dark">{{ post.content }}</p>
+                    {% if post.post_image %}
+                        <img src="{{ post.post_image.url }}" class="post-img mb-3">
+                    {% endif %}
+                    
+                    <hr class="my-2 opacity-25">
+                    
+                    <div class="d-flex">
+                        <a href="{% url 'like_post' post.pk %}" class="action-btn text-decoration-none {% if request.user in post.likes.all %}liked{% endif %}">
+                            <i class="fa-solid fa-heart"></i> {{ post.total_likes }} Likes
+                        </a>
+                        <button class="action-btn" type="button" data-bs-toggle="collapse" data-bs-target="#comments-{{ post.pk }}">
+                            <i class="fa-regular fa-comment"></i> {{ post.comments.count }} Comments
+                        </button>
+                    </div>
+
+                    <div class="collapse mt-3" id="comments-{{ post.pk }}">
+                        <div class="bg-light p-3 rounded mb-2">
+                            {% for comment in post.comments.all %}
+                                <div class="small mb-1">
+                                    <strong class="text-dark">{{ comment.user.username }}:</strong> 
+                                    <span class="text-secondary">{{ comment.content }}</span>
+                                </div>
+                            {% empty %}
+                                <p class="small text-muted m-0">No responses yet.</p>
+                            {% endfor %}
+                        </div>
+                        <form action="{% url 'add_comment' post.pk %}" method="POST" class="d-flex">
+                            {% csrf_token %}
+                            <input type="text" name="comment_text" class="form-control form-control-sm rounded-pill me-2" placeholder="Write feedback..." required>
+                            <button type="submit" class="btn btn-sm btn-dark rounded-pill px-3">Send</button>
+                        </form>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-center text-muted py-5">No stories active. Start posting!</p>
+                {% endfor %}
+            </div>
+
+            <div class="col-lg-4">
+                <div class="bg-white p-3 rounded shadow-sm border">
+                    <h6 class="fw-bold text-muted mb-3">Discover Connections</h6>
+                    {% for s_user in suggested_users %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small fw-bold"><a href="{% url 'user_profile' s_user.username %}" class="text-decoration-none text-dark"><i class="fa-solid fa-user text-muted me-1"></i> {{ s_user.username }}</a></span>
+                        <a href="{% url 'toggle_follow' s_user.username %}" class="btn btn-sm {% if s_user.id in following_ids %}btn-secondary{% else %}btn-outline-primary{% endif %} rounded-pill py-0" style="font-size:11px;">
+                            {% if s_user.id in following_ids %}Following{% else %}Follow{% endif %}
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

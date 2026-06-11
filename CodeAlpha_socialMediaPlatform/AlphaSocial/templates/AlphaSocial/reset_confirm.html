@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlphaSocial | Set Security Credentials</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>body { background: linear-gradient(135deg, #f0f2f5 0%, #c3cfe2 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; }</style>
+</head>
+<body>
+    <div class="bg-white p-4 rounded shadow-sm" style="width: 100%; max-width: 400px;">
+        <h4 class="fw-bold text-center text-dark mb-1">Authorization</h4>
+        <p class="text-muted text-center small mb-4">Verification key has been sent to <br><strong class="text-primary">{{ email }}</strong></p>
+        
+        {% if error %}<div class="alert alert-danger py-2 small text-center">{{ error }}</div>{% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label small fw-bold text-center d-block">Enter 6-Digit Reset OTP</label>
+                <input type="text" name="otp" class="form-control text-center fw-bold" placeholder="######" maxlength="6" required autocomplete="off">
+            </div>
+            <div class="mb-4">
+                <label class="form-label small fw-bold">Choose New Password</label>
+                <input type="password" name="new_password" class="form-control" placeholder="Minimum 6 characters" required>
+            </div>
+            <button type="submit" class="btn btn-success w-100 rounded-pill fw-bold mb-2">Override & Update Password</button>
+        </form>
+    </div>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlphaSocial | Log In</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>body { background: linear-gradient(135deg, #f0f2f5 0%, #c3cfe2 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; }</style>
+</head>
+<body>
+    <div class="bg-white p-4 rounded shadow-sm" style="width: 100%; max-width: 400px;">
+        <h2 class="fw-bold text-center text-primary mb-3">#AlphaSocial</h2>
+        
+        {% if error %}<div class="alert alert-danger py-2 small text-center">{{ error }}</div>{% endif %}
+        {% if success %}<div class="alert alert-success py-2 small text-center">{{ success }}</div>{% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label small fw-bold">Username</label>
+                <input type="text" name="username" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <div class="d-flex justify-content-between">
+                    <label class="form-label small fw-bold">Password</label>
+                    <a href="{% url 'forgot_password' %}" class="small text-decoration-none fw-bold">Forgot Password?</a>
+                </div>
+                <input type="password" name="password" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 rounded-pill fw-bold mb-3">Sign In</button>
+        </form>
+        <p class="small text-muted text-center mb-0">Don't have an account? <a href="{% url 'register' %}" class="text-decoration-none fw-bold">Sign Up</a></p>
+    </div>
+</body>
+</html>
